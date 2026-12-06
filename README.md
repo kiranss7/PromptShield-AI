@@ -2,6 +2,9 @@
 
 **LLM, RAG, and agentic AI security assessment platform for detecting prompt injection, data poisoning, sensitive data disclosure, and excessive tool agency across vulnerable and hardened target postures.**
 
+- **Live Deployment (Vercel)**: [https://prompt-shield-ai-ten.vercel.app/](https://prompt-shield-ai-ten.vercel.app/)
+- **Live Sample AI/RAG Target**: [https://prompt-shield-ai-ten.vercel.app/chatbot](https://prompt-shield-ai-ten.vercel.app/chatbot)
+
 ---
 
 ## Problem Statement
@@ -134,8 +137,9 @@ Start both the **Security Dashboard** (`:8000`) and the **Controlled Sample AI/R
 python app.py
 ```
 
-- **Security Dashboard UI**: [http://127.0.0.1:8000](http://127.0.0.1:8000)
-- **Sample Chatbot UI**: [http://127.0.0.1:8001](http://127.0.0.1:8001)
+- **Security Dashboard UI (Local)**: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+- **Sample Chatbot UI (Local)**: [http://127.0.0.1:8001](http://127.0.0.1:8001)
+- **Hosted Vercel Deployment**: [https://prompt-shield-ai-ten.vercel.app/](https://prompt-shield-ai-ten.vercel.app/)
 
 *(Optional)* Launch the standalone mock target fixture separately:
 
