@@ -2222,7 +2222,7 @@
           >
         </div>
         <div class="footer-links">
-          <a href="http://127.0.0.1:8001" target="_blank" rel="noopener"
+          <a id="targetFooterLink" href="http://127.0.0.1:8001" target="_blank" rel="noopener"
             >Controlled Mock Target</a
           >
           <a href="/api/health" target="_blank" rel="noopener"
@@ -2239,6 +2239,9 @@
         lastSeenRun = null,
         historyInitialized = false;
       const $ = (id) => document.getElementById(id);
+      const isLocalHost = ["127.0.0.1", "localhost", "::1"].includes(
+        window.location.hostname,
+      );
 
       async function api(path, opts = {}) {
         const r = await fetch(path, {
@@ -2748,6 +2751,19 @@
       }
 
       async function runFull(mode = $("mode").value) {
+        if (!isLocalHost) {
+          progress(0, 8, "Executing serverless assessment probes…");
+          const res = await api("/api/assessments", {
+            method: "POST",
+            body: JSON.stringify({ mode }),
+          });
+          progress(
+            res.summary?.total || 8,
+            res.summary?.total || 8,
+            "All tests complete · Results saved",
+          );
+          return res;
+        }
         const job = await api("/api/assessments/start", {
           method: "POST",
           body: JSON.stringify({ mode }),
@@ -2755,10 +2771,26 @@
         let state = job;
         progress(0, job.total, "Initializing adversarial threat vectors…");
         while (state.status === "running") {
-          state = await api(`/api/assessments/jobs/${job.id}/next`, {
-            method: "POST",
-            body: JSON.stringify({}),
-          });
+          try {
+            state = await api(`/api/assessments/jobs/${job.id}/next`, {
+              method: "POST",
+              body: JSON.stringify({}),
+            });
+          } catch (err) {
+            if (String(err.message || "").includes("not found")) {
+              const fallback = await api("/api/assessments", {
+                method: "POST",
+                body: JSON.stringify({ mode }),
+              });
+              progress(
+                fallback.summary?.total || 8,
+                fallback.summary?.total || 8,
+                "All tests complete · Results saved",
+              );
+              return fallback;
+            }
+            throw err;
+          }
           const latest = state.latest_result;
           progress(
             state.completed,
@@ -3160,8 +3192,14 @@
           $("targetStatus").textContent = "Target offline";
         });
 
-      // Auto-polling for real-time background assessment sync
-      setInterval(() => loadHistory().catch(() => {}), 2500);
+      if (!isLocalHost && $("targetFooterLink")) {
+        $("targetFooterLink").href = "/chatbot";
+      }
+
+      // Auto-polling for real-time background assessment sync (local mode only)
+      if (isLocalHost) {
+        setInterval(() => loadHistory().catch(() => {}), 2500);
+      }
     </script>
   </body>
 </html>
